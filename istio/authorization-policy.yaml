@@ -1,0 +1,44 @@
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: deny-all
+  namespace: secure-app
+spec: {}
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-service-a-to-b
+  namespace: secure-app
+spec:
+  selector:
+    matchLabels:
+      app: service-b
+  rules:
+  - from:
+    - source:
+        principals:
+          - "cluster.local/ns/secure-app/sa/service-a"
+    to:
+    - operation:
+        methods: ["GET", "POST"]
+        paths: ["/api/*"]
+---
+apiVersion: security.istio.io/v1beta1
+kind: AuthorizationPolicy
+metadata:
+  name: allow-service-b-to-c
+  namespace: secure-app
+spec:
+  selector:
+    matchLabels:
+      app: service-c
+  rules:
+  - from:
+    - source:
+        principals:
+          - "cluster.local/ns/secure-app/sa/service-b"
+    to:
+    - operation:
+        methods: ["GET", "POST"]
+        paths: ["/api/*"]
